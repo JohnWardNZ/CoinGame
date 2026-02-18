@@ -361,7 +361,7 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
         if (key == KeyEvent.VK_UP || key == KeyEvent.VK_W) upPressed = true;
         if (key == KeyEvent.VK_DOWN || key == KeyEvent.VK_S) downPressed = true;
 
-        // Debug keys (optional) - comment out when done
+        // Debug keys - comment out when done
         // if (key == KeyEvent.VK_1) gameState = GameState.GAME_WON;
         // if (key == KeyEvent.VK_2) gameState = GameState.GAME_OVER;
     }
