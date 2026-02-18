@@ -1,3 +1,8 @@
+// BIT504
+// John Ward
+// 5144192
+// Assessment 3
+
 package coinGame;
 
 import javax.swing.JPanel;
@@ -38,7 +43,7 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
 
     private static final int INVULNERABLE_TIME_MS = 3000;
 
-    // State machine
+    // State machine (ENUM)
     public enum GameState {
         INITIALISING,
         PLAYING,
@@ -156,40 +161,42 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
             return;
         }
 
-        // 1) Player movement based on key flags
+        int panelWidth = getWidth();
+        int panelHeight = getHeight();
+
+        // 1) Player movement
         player.setXVelocity(0);
         player.setYVelocity(0);
 
-        // "Opposite direction overrides previous" behaviour:
-        // if both left+right pressed, last pressed wins is complex;
-        // this version prioritises right over left, down over up.
         if (leftPressed && !rightPressed) player.setXVelocity(-player.getSpeed());
         if (rightPressed) player.setXVelocity(player.getSpeed());
         if (upPressed && !downPressed) player.setYVelocity(-player.getSpeed());
         if (downPressed) player.setYVelocity(player.getSpeed());
 
-        player.setXPosition(player.getXPosition() + player.getXVelocity(), SCREEN_WIDTH);
-        player.setYPosition(player.getYPosition() + player.getYVelocity(), SCREEN_HEIGHT);
+        // Uses real panel size
+        player.setXPosition(player.getXPosition() + player.getXVelocity(), panelWidth);
+        player.setYPosition(player.getYPosition() + player.getYVelocity(), panelHeight);
 
         // 2) Enemies move + bounce
         for (Enemy e : enemies) {
             e.setXPosition(e.getXPosition() + e.getXVelocity());
             e.setYPosition(e.getYPosition() + e.getYVelocity());
 
-            // Bounce off edges (screen bounds)
             if (e.getXPosition() <= 0) {
                 e.setXPosition(0);
                 e.setXVelocity(Math.abs(e.getXVelocity()));
-            } else if (e.getXPosition() + e.getWidth() >= SCREEN_WIDTH) {
-                e.setXPosition(SCREEN_WIDTH - e.getWidth());
+            } 
+            else if (e.getXPosition() + e.getWidth() >= panelWidth) {
+                e.setXPosition(panelWidth - e.getWidth());
                 e.setXVelocity(-Math.abs(e.getXVelocity()));
             }
 
             if (e.getYPosition() <= 0) {
                 e.setYPosition(0);
                 e.setYVelocity(Math.abs(e.getYVelocity()));
-            } else if (e.getYPosition() + e.getHeight() >= SCREEN_HEIGHT) {
-                e.setYPosition(SCREEN_HEIGHT - e.getHeight());
+            } 
+            else if (e.getYPosition() + e.getHeight() >= panelHeight) {
+                e.setYPosition(panelHeight - e.getHeight());
                 e.setYVelocity(-Math.abs(e.getYVelocity()));
             }
         }
@@ -201,21 +208,17 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
             if (!c.isCollected() && player.getRectangle().intersects(c.getRectangle())) {
                 c.setCollected(true);
                 score++;
-                // remove from list so no further collision detection
                 coinIter.remove();
             }
         }
 
-        // 4) Win condition
         if (coins.isEmpty()) {
             gameState = GameState.GAME_WON;
             return;
         }
 
-        // 5) Enemy damage + invulnerability
         long now = System.currentTimeMillis();
         boolean invulnerable = (now - lastDamageTimeMs) < INVULNERABLE_TIME_MS;
-
         player.setInvulnerable(invulnerable);
 
         if (!invulnerable) {
@@ -289,7 +292,7 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
     }
 
     private void drawHUD(Graphics2D g2) {
-        g2.setFont(new Font("Arial", Font.BOLD, 18));
+    		g2.setFont(new Font("Segoe UI Symbol", Font.PLAIN, 20));
 
         // Score
         g2.setColor(Color.WHITE);
@@ -315,8 +318,10 @@ public class Panel extends JPanel implements ActionListener, KeyListener {
         g2.setColor(Color.WHITE);
 
         int stringWidth = g2.getFontMetrics().stringWidth(msg);
-        int x = (SCREEN_WIDTH - stringWidth) / 2;
-        int y = (SCREEN_HEIGHT / 2) + yOffset;
+
+        // ✅ FIXED — use real panel size
+        int x = (getWidth() - stringWidth) / 2;
+        int y = (getHeight() / 2) + yOffset;
 
         g2.drawString(msg, x, y);
     }

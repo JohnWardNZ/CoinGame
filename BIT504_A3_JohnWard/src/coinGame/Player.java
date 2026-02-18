@@ -1,3 +1,8 @@
+// BIT504
+// John Ward
+// 5144192
+// Assessment 3
+
 package coinGame;
 
 import java.awt.Color;
